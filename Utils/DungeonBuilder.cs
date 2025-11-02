@@ -1,31 +1,34 @@
-﻿using GamePrototype.Dungeon;
+﻿using System;
+using System.Collections.Generic;
+using GamePrototype.Dungeon;
+using GamePrototype.Units;
 using GamePrototype.Items.EconomicItems;
+using GamePrototype.Items.EquipItems;
+using GamePrototype.Utils;
 
 namespace GamePrototype.Utils
 {
     public static class DungeonBuilder
     {
-        public static DungeonRoom BuildDungeon()
+        public static void BuildDemoDungeon()
         {
-            var enter = new DungeonRoom("Enter");
-            var monsterRoom = new DungeonRoom("Monster", UnitFactoryDemo.CreateGoblinEnemy());
-            var emptyRoom = new DungeonRoom("Empty");
-            var lootRoom = new DungeonRoom("Loot1", new Gold());
-            var lootStoneRoom = new DungeonRoom("Loot1", new Grindstone("Stone"));
-            var finalRoom = new DungeonRoom("Final", new Grindstone("Stone1"));
+            // Создаем комнаты с roomId
+            var entrance = new DungeonRoom("Entrance", 1);
+            var treasureRoom = new DungeonRoom("Treasure", 2);
 
-            enter.TrySetDirection(Direction.Right, monsterRoom);
-            enter.TrySetDirection(Direction.Left, emptyRoom);
+            // Добавляем врагов (пример)
+            // UnitFactoryDemo должен существовать и быть корректным
+            var goblin = new Goblin("Goblin", 18f, 2);
+            entrance.AddEnemy(goblin);
 
-            monsterRoom.TrySetDirection(Direction.Forward, lootRoom);
-            monsterRoom.TrySetDirection(Direction.Left, emptyRoom);
+            // Добавляем предметы
+            var gold = new Gold("Gold", 100);
+            var grindstone = new Grindstone("Grindstone", 4);
+            entrance.AddLoot(gold);
+            entrance.AddLoot(grindstone);
 
-            emptyRoom.TrySetDirection(Direction.Forward, lootStoneRoom);
-
-            lootRoom.TrySetDirection(Direction.Forward, finalRoom);
-            lootStoneRoom.TrySetDirection(Direction.Forward, finalRoom);
-
-            return enter;
+            // Пример соединения комнат
+            entrance.TrySetDirection(Direction.Forward, treasureRoom);
         }
     }
 }

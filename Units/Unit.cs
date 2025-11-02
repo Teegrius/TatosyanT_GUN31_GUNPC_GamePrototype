@@ -1,74 +1,51 @@
-﻿using GamePrototype.Items.EconomicItems;
+﻿using System;
+using GamePrototype.Items.EquipItems;
 
 namespace GamePrototype.Units
 {
-    public abstract class Unit
+    public class Unit
     {
-        private const int INVENTORY_SIZE = 3;
-        private uint _health;
-        private uint _maxHealth;
-        protected uint BaseDamage;
-        protected Inventory Inventory;
-        
         public string Name { get; private set; }
-        public uint Health
-        {
-            get => _health;
-            protected set => _health = value;
-        }
+        public float Health { get; private set; }
+        public float MaxHealth { get; private set; }
+        public int BaseDamage { get; private set; }
+        public Inventory Inventory { get; private set; }
 
-        public uint MaxHealth => _maxHealth;
-
-        protected Unit(string name, uint health, uint maxHealth, uint baseDamage) 
+        public Unit(string name, float maxHealth, int baseDamage)
         {
             Name = name;
-            _health = health;
-            _maxHealth = maxHealth;
+            MaxHealth = maxHealth;
+            Health = MaxHealth;
             BaseDamage = baseDamage;
-            Inventory = new Inventory(INVENTORY_SIZE);
+            Inventory = new Inventory();
         }
 
-        public void ApplyDamage(uint damage)
+        public bool IsDead => Health <= 0;
+
+        public void ReceiveDamage(float incomingDamage)
         {
-            var damageApplied = CalculateAppliedDamage(damage);
-            if (_health < damageApplied || (_health - damageApplied) <= 0) 
+            float finalDamage = incomingDamage;
+            var armour = Inventory.GetEquippedArmor();
+
+            if (armour != null && !armour.IsBroken)
             {
-                _health = 0;
+                finalDamage *= 1 - armour.ProtectionPercent / 100f;
+                armour.ReduceDurability(1);
+
+                if (armour.IsBroken)
+                    Console.WriteLine($"{Name}'s {armour.Name} is broken!");
             }
-            else 
-            {
-                _health -= damageApplied;
-            }
-            
-            DamageReceiveHandler();
+
+            Health -= finalDamage;
+            if (Health < 0) Health = 0;
+
+            Console.WriteLine($"{Name} received {finalDamage:0.##} damage. HP: {Health}/{MaxHealth}");
         }
 
-        protected abstract uint CalculateAppliedDamage(uint damage);
-        
-        protected virtual void DamageReceiveHandler() { }
-        
-        public abstract uint GetUnitDamage();
-
-        public abstract void HandleCombatComplete();
-
-        public virtual void AddItemToInventory(Item item) 
+        public void Heal(float amount)
         {
-            if (!Inventory.TryAdd(item)) 
-            {
-                Console.WriteLine($"Inventory of {Name} is full");
-            }
-        }
-
-        public void AddItemsFromUnitToInventory(Unit unit)
-        {
-            for (int i = 0; i < unit.Inventory.Items.Count; i++) 
-            {
-                if (!Inventory.TryAdd(unit.Inventory.Items[i])) 
-                {
-                    //inventory is full
-                    return;
-                }
-            }
+            Health = Math.Min(MaxHealth, Health + amount);
+            Console.WriteLine($"{Name} healed to {Health}/{MaxHealth}");
         }
     }
 }

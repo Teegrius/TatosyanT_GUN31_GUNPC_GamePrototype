@@ -2,6 +2,8 @@
 {
     public enum Direction
     {
-        Left = -1, Forward = 0, Right = 1
+        Forward = 0,
+        Left = -1,
+        Right = 1
     }
 }

@@ -1,11 +1,12 @@
 ﻿namespace GamePrototype.Items.EconomicItems
 {
-    public sealed class Grindstone : EconomicItem
+    public class Grindstone : EconomicItem
     {
-        public override bool Stackable => false;
+        public int RepairAmount { get; private set; }
 
-        public Grindstone(string name) : base(name)
+        public Grindstone(string name, int repairAmount) : base(name)
         {
-        }    
+            RepairAmount = repairAmount;
+        }
     }
 }

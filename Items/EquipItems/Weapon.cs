@@ -1,13 +1,23 @@
-﻿using GamePrototype.Utils;
+﻿using System;
+using GamePrototype.Utils;
 
 namespace GamePrototype.Items.EquipItems
 {
-    public sealed class Weapon : EquipItem
+    public class Weapon : EquipItem
     {
-        public Weapon(uint damage, uint durability, string name) : base(durability, name) => Damage = damage;
-
-        public uint Damage { get; }
+        public int Damage { get; private set; }
 
         public override EquipSlot Slot => EquipSlot.Weapon;
+
+        public Weapon(string name, int damage = 10, int maxDurability = 15)
+            : base(name, (uint)maxDurability)
+        {
+            Damage = damage;
+        }
+
+        public override string ToString()
+        {
+            return $"{Name} (Damage: {Damage}, Durability: {Durability}/{MaxDurability})";
+        }
     }
 }

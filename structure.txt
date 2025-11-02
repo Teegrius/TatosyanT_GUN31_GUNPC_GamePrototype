@@ -1,0 +1,86 @@
+Структура папок тома Windows
+Серийный номер тома: 10B8-556A
+C:.
+|   .gitattributes
+|   .gitignore
+|   GamePrototype.csproj
+|   GamePrototype.sln
+|   Program.cs
+|   structure.txt
+|   
++---bin
+|   \---Debug
+|       \---net6.0
+|               GamePrototype.deps.json
+|               GamePrototype.dll
+|               GamePrototype.exe
+|               GamePrototype.pdb
+|               GamePrototype.runtimeconfig.json
+|               
++---Combat
+|       CombatManager.cs
+|       RockPaperScissors.cs
+|       
++---Dungeon
+|       Direction.cs
+|       DungeonRoom.cs
+|       
++---Game
+|       GameLoop.cs
+|       
++---Items
+|   |   Item.cs
+|   |   
+|   +---EconomicItems
+|   |       EconomicItem.cs
+|   |       Gold.cs
+|   |       Grindstone.cs
+|   |       HealthPotion.cs
+|   |       
+|   \---EquipItems
+|           Armour.cs
+|           EquipItem.cs
+|           Weapon.cs
+|           
++---obj
+|   |   GamePrototype.csproj.nuget.dgspec.json
+|   |   GamePrototype.csproj.nuget.g.props
+|   |   GamePrototype.csproj.nuget.g.targets
+|   |   project.assets.json
+|   |   project.nuget.cache
+|   |   
+|   \---Debug
+|       \---net6.0
+|           |   .NETCoreApp,Version=v6.0.AssemblyAttributes.cs
+|           |   apphost.exe
+|           |   GamePrototype.AssemblyInfo.cs
+|           |   GamePrototype.AssemblyInfoInputs.cache
+|           |   GamePrototype.assets.cache
+|           |   GamePrototype.csproj.BuildWithSkipAnalyzers
+|           |   GamePrototype.csproj.CoreCompileInputs.cache
+|           |   GamePrototype.csproj.FileListAbsolute.txt
+|           |   GamePrototype.dll
+|           |   GamePrototype.GeneratedMSBuildEditorConfig.editorconfig
+|           |   GamePrototype.genruntimeconfig.cache
+|           |   GamePrototype.GlobalUsings.g.cs
+|           |   GamePrototype.pdb
+|           |   GamePrototype.sourcelink.json
+|           |   
+|           +---ref
+|           |       GamePrototype.dll
+|           |       
+|           \---refint
+|                   GamePrototype.dll
+|                   
++---Units
+|       Goblin.cs
+|       Inventory.cs
+|       Player.cs
+|       Unit.cs
+|       
+\---Utils
+        DungeonBuilder.cs
+        EquipSlot.cs
+        GameConstants.cs
+        UnitFactoryDemo.cs
+        

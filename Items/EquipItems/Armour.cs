@@ -1,13 +1,23 @@
-﻿using GamePrototype.Utils;
+﻿using System;
+using GamePrototype.Utils;
 
 namespace GamePrototype.Items.EquipItems
 {
-    public sealed class Armour : EquipItem
+    public class Armour : EquipItem
     {
-        public Armour(uint defence, uint durability, string name) : base(durability, name) => Defence = defence;
-
-        public uint Defence { get; }
+        public int ProtectionPercent { get; private set; }
 
         public override EquipSlot Slot => EquipSlot.Armour;
+
+        public Armour(string name, int protectionPercent = 5, int maxDurability = 50)
+            : base(name, (uint)maxDurability)
+        {
+            ProtectionPercent = Math.Clamp(protectionPercent, 0, 50);
+        }
+
+        public override string ToString()
+        {
+            return $"{Name} (Prot: {ProtectionPercent}%, Durability: {Durability}/{MaxDurability})";
+        }
     }
 }

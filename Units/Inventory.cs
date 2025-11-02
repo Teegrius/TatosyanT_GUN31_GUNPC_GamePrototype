@@ -1,35 +1,41 @@
-﻿using GamePrototype.Items.EconomicItems;
+﻿using System;
+using System.Collections.Generic;
+using GamePrototype.Items.EquipItems;
+using GamePrototype.Utils;
 
 namespace GamePrototype.Units
 {
-    public sealed class Inventory
+    public class Inventory
     {
-        private readonly uint _capacity;
-        private readonly List<Item> _items = new List<Item>();
-        public IReadOnlyList<Item> Items => _items;
+        public Dictionary<EquipSlot, EquipItem> Equipment { get; private set; }
 
-        public Inventory(uint capacity) => _capacity = capacity;
-
-        public bool TryAdd(Item item) 
+        public Inventory()
         {
-            if (_items.Count == _capacity) 
-            {
-                return false;
-            }
-            
-            _items.Add(item);
-            return true;
+            Equipment = new Dictionary<EquipSlot, EquipItem>();
         }
 
-        public bool TryRemove(Item item) 
+        public void Equip(EquipSlot slot, EquipItem item)
         {
-            if ( _items.Count == 0 || !_items.Contains(item)) 
+            if (Equipment.ContainsKey(slot))
             {
-                return false;
+                Console.WriteLine($"Replacing {Equipment[slot].Name} with {item.Name} in slot {slot}");
             }
-            _items.Remove(item);
-            return true;
+            Equipment[slot] = item;
+            Console.WriteLine($"Equipped {item} to slot {slot}");
         }
 
+        public Armour? GetEquippedArmor()
+        {
+            if (Equipment.TryGetValue(EquipSlot.Armour, out var item) && item is Armour armour)
+                return armour;
+            return null;
+        }
+
+        public Weapon? GetEquippedWeapon()
+        {
+            if (Equipment.TryGetValue(EquipSlot.Weapon, out var item) && item is Weapon weapon)
+                return weapon;
+            return null;
+        }
     }
 }

@@ -1,39 +1,54 @@
-﻿using GamePrototype.Items.EconomicItems;
+﻿using System;
+using System.Collections.Generic;
 using GamePrototype.Units;
+using GamePrototype.Items.EconomicItems;
+using GamePrototype.Dungeon;
 
 namespace GamePrototype.Dungeon
 {
-    public sealed class DungeonRoom
-    {      
-        public readonly string Name;
-        public readonly Unit Enemy;
-        public readonly Item Loot;
-        public readonly Dictionary<Direction, DungeonRoom> Rooms = new();
-        public bool IsFinal => Rooms.Count == 0;
+    public class DungeonRoom
+    {
+        public string Name { get; private set; }
+        public int RoomId { get; private set; }
+        public Dictionary<Direction, DungeonRoom> Connections { get; private set; }
+        public List<Unit> Enemies { get; private set; }
+        public List<EconomicItem> Loot { get; private set; }
 
-        public DungeonRoom(string name) => Name = name;
-
-        public DungeonRoom(string name, Unit enemy)
+        public DungeonRoom(string name, int roomId)
         {
             Name = name;
-            Enemy = enemy;
+            RoomId = roomId;
+            Connections = new Dictionary<Direction, DungeonRoom>();
+            Enemies = new List<Unit>();
+            Loot = new List<EconomicItem>();
         }
 
-        public DungeonRoom(string name, Item item)
+        public void TrySetDirection(Direction dir, DungeonRoom room)
         {
-            Name = name;
-            Loot = item;
+            Connections[dir] = room;
         }
 
-        public bool TrySetDirection(Direction direction, DungeonRoom room) 
+        public void AddEnemy(Unit enemy)
         {
-            if (Rooms.ContainsKey(direction))
+            Enemies.Add(enemy);
+        }
+
+        public void AddLoot(EconomicItem item)
+        {
+            Loot.Add(item);
+        }
+
+        public void EnterRoom()
+        {
+            Console.WriteLine($"\nEntered room: {Name}");
+            if (Enemies.Count > 0)
             {
-                Console.WriteLine($"Room {Name} already has room for {direction.ToString()}");
-                return false;
+                Console.WriteLine($"Enemies present: {Enemies.Count}");
             }
-            Rooms.Add(direction, room);
-            return true;
+            if (Loot.Count > 0)
+            {
+                Console.WriteLine($"Loot available: {Loot.Count}");
+            }
         }
     }
 }

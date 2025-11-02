@@ -1,20 +1,17 @@
-﻿using GamePrototype.Items.EconomicItems;
-using GamePrototype.Items.EquipItems;
-using GamePrototype.Units;
+﻿using GamePrototype.Units;
 
 namespace GamePrototype.Utils
 {
-    public class UnitFactoryDemo
+    public static class UnitFactoryDemo
     {
-        public static Unit CreatePlayer(string name)
+        public static Player CreatePlayer()
         {
-            var player = new Player(name, 30, 30, 6);
-            player.AddItemToInventory(new Weapon(10, 15, "Sword"));
-            player.AddItemToInventory(new Armour(10, 15, "Armour"));
-            player.AddItemToInventory(new HealthPotion("Potion"));
-            return player;
+            return new Player("Hero", 30f, 6); // name, maxHealth, baseDamage
         }
 
-        public static Unit CreateGoblinEnemy() => new Goblin(GameConstants.Goblin, 18, 18, 2);
+        public static Goblin CreateGoblin()
+        {
+            return new Goblin("Goblin", 18f, 2); // name, maxHealth, baseDamage
+        }
     }
 }

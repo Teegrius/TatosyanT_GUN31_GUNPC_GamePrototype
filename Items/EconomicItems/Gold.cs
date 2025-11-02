@@ -1,13 +1,7 @@
-﻿using GamePrototype.Utils;
-
-namespace GamePrototype.Items.EconomicItems
+﻿namespace GamePrototype.Items.EconomicItems
 {
-    public sealed class Gold : EconomicItem
+    public class Gold : EconomicItem
     {
-        public override bool Stackable => true;
-
-        public Gold() : base(GameConstants.Gold)
-        {            
-        }       
+        public Gold(string name, int quantity) : base(name, quantity) { }
     }
 }

@@ -1,101 +1,137 @@
-﻿using GamePrototype.Combat;
-using GamePrototype.Dungeon;
+﻿using System;
+using System.Collections.Generic;
 using GamePrototype.Units;
-using GamePrototype.Utils;
+using GamePrototype.Dungeon;
+using GamePrototype.Items.EconomicItems;
 
 namespace GamePrototype.Game
 {
-    public sealed class GameLoop
+    public class GameLoop
     {
-        private Unit _player;
-        private DungeonRoom _dungeon;
-        private readonly CombatManager _combatManager = new CombatManager();
-        
-        public void StartGame() 
+        private Player _player;
+        private DungeonRoom _currentRoom;
+
+        public GameLoop(Player player, DungeonRoom startingRoom)
         {
-            Initialize();
-            Console.WriteLine("Entering the dungeon");
-            StartGameLoop();
+            _player = player;
+            _currentRoom = startingRoom;
         }
 
-        #region Game Loop
-
-        private void Initialize()
+        public void Start()
         {
-            Console.WriteLine("Welcome, player!");
-            _dungeon = DungeonBuilder.BuildDungeon();
-            Console.WriteLine("Enter your name");
-            _player = UnitFactoryDemo.CreatePlayer(Console.ReadLine());
-            Console.WriteLine($"Hello {_player.Name}");
+            Console.WriteLine("Game started!");
+            EnterRoom(_currentRoom);
         }
 
-        private void StartGameLoop()
+        private void EnterRoom(DungeonRoom room)
         {
-            var currentRoom = _dungeon;
-            
-            while (currentRoom.IsFinal == false) 
+            _currentRoom = room;
+            room.EnterRoom();
+
+            if (room.Enemies.Count > 0)
             {
-                StartRoomEncounter(currentRoom, out var success);
-                if (!success) 
+                foreach (var enemy in room.Enemies)
                 {
-                    Console.WriteLine("Game over!");
-                    return;
-                }
-                DisplayRouteOptions(currentRoom);
-                while (true) 
-                {
-                    if (Enum.TryParse<Direction>(Console.ReadLine(), out var direction) ) 
+                    Console.WriteLine($"\nBattle with {enemy.Name} starts!");
+                    Battle(enemy);
+                    if (_player.IsDead)
                     {
-                        currentRoom = currentRoom.Rooms[direction];
+                        Console.WriteLine("You died! Game over.");
+                        return;
+                    }
+                    Console.WriteLine($"{enemy.Name} defeated!");
+                }
+            }
+
+            if (room.Loot.Count > 0)
+            {
+                foreach (var item in room.Loot)
+                {
+                    Console.WriteLine($"Picked up {item}");
+                    // Loot adding logic here (inventory management)
+                }
+            }
+
+            ChooseDirection(room);
+        }
+
+        private void Battle(Unit enemy)
+        {
+            while (!_player.IsDead && !enemy.IsDead)
+            {
+                Console.WriteLine("\nChoose: 1-Rock, 2-Paper, 3-Scissors");
+                string? input = Console.ReadLine();
+                int choice;
+                if (!int.TryParse(input, out choice) || choice < 1 || choice > 3)
+                {
+                    Console.WriteLine("Invalid choice. Try again.");
+                    continue;
+                }
+
+                Random rnd = new Random();
+                int enemyChoice = rnd.Next(1, 4);
+
+                int result = (choice - enemyChoice + 3) % 3; // 0-draw, 1-player win, 2-enemy win
+
+                switch (result)
+                {
+                    case 0:
+                        Console.WriteLine("Draw!");
                         break;
-                    }
-                    else 
-                    {
-                        Console.WriteLine("Wrong direction!");
-                    }
+                    case 1:
+                        int damageToEnemy = _player.BaseDamage;
+                        var weapon = _player.Inventory.GetEquippedWeapon();
+                        if (weapon != null) damageToEnemy += weapon.Damage;
+                        enemy.ReceiveDamage(damageToEnemy);
+                        if (weapon != null) weapon.ReduceDurability(1);
+                        break;
+                    case 2:
+                        int damageToPlayer = enemy.BaseDamage;
+                        var enemyWeapon = enemy.Inventory.GetEquippedWeapon();
+                        if (enemyWeapon != null) damageToPlayer += enemyWeapon.Damage;
+                        _player.ReceiveDamage(damageToPlayer);
+                        break;
                 }
             }
-            Console.WriteLine($"Congratulations, {_player.Name}");
-            Console.WriteLine("Result: ");
-            Console.WriteLine(_player.ToString());
         }
 
-        private void StartRoomEncounter(DungeonRoom currentRoom, out bool success)
+        private void ChooseDirection(DungeonRoom room)
         {
-            success = true;
-            if (currentRoom.Loot != null) 
+            if (room.Connections.Count == 0)
             {
-                _player.AddItemToInventory(currentRoom.Loot);
-            }
-            if (currentRoom.Enemy != null) 
-            {
-                if (_combatManager.StartCombat(_player, currentRoom.Enemy) == _player)
-                {
-                    _player.HandleCombatComplete();
-                    LootEnemy(currentRoom.Enemy);
-                }
-                else 
-                {
-                    success = false;
-                }
+                Console.WriteLine("No exits from this room. Game ends here.");
+                return;
             }
 
-            void LootEnemy(Unit enemy)
+            Console.WriteLine("\nAvailable directions:");
+            foreach (var kvp in room.Connections)
             {
-                _player.AddItemsFromUnitToInventory(enemy);
+                Console.WriteLine($"{(int)kvp.Key}: {kvp.Value.Name}");
+            }
+
+            Direction dir;
+            while (true)
+            {
+                string? input = Console.ReadLine();
+                int dirInput;
+                if (!int.TryParse(input, out dirInput) || !Enum.IsDefined(typeof(Direction), dirInput))
+                {
+                    Console.WriteLine("Invalid direction. Try again.");
+                    continue;
+                }
+                dir = (Direction)dirInput;
+                break;
+            }
+
+            if (room.Connections.TryGetValue(dir, out var nextRoom))
+            {
+                EnterRoom(nextRoom);
+            }
+            else
+            {
+                Console.WriteLine("No room in that direction. Choose again.");
+                ChooseDirection(room);
             }
         }
-
-        private void DisplayRouteOptions(DungeonRoom currentRoom)
-        {
-            Console.WriteLine("Where to go?");
-            foreach (var room in currentRoom.Rooms)
-            {
-                Console.Write($"{room.Key} - {(int) room.Key}\t");
-            }
-        }
-
-        
-        #endregion
     }
 }

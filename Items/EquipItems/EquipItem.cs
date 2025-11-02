@@ -1,24 +1,34 @@
-﻿using GamePrototype.Items.EconomicItems;
+﻿using System;
 using GamePrototype.Utils;
 
 namespace GamePrototype.Items.EquipItems
 {
-    public abstract class EquipItem : Item
+    public abstract class EquipItem
     {
-        private uint _durability;
-        private uint _maxDurability;
-        public uint Durability { get => _durability; protected set => _durability = value; }
-        public override bool Stackable => false;
+        public string Name { get; private set; }
+        public uint MaxDurability { get; protected set; }
+        public uint Durability { get; protected set; }
 
         public abstract EquipSlot Slot { get; }
 
-        protected EquipItem(uint maxDurability, string name) : base(name) => _maxDurability = maxDurability;
+        protected EquipItem(string name, uint maxDurability = 10)
+        {
+            Name = name;
+            MaxDurability = maxDurability;
+            Durability = maxDurability;
+        }
 
-        public void ReduceDurability(uint delta) => _durability -= delta;
+        public void ReduceDurability(uint amount = 1)
+        {
+            if (amount == 0) return;
+            Durability = Math.Max(0, Durability - amount);
+        }
 
-        public void Repair(uint delta) => 
-            _durability += _durability + delta > _maxDurability 
-            ? _maxDurability 
-            : _durability + delta;
+        public void Repair(uint amount)
+        {
+            Durability = Math.Min(MaxDurability, Durability + amount);
+        }
+
+        public bool IsBroken => Durability == 0;
     }
 }
