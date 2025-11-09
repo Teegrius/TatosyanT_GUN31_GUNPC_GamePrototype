@@ -1,9 +1,10 @@
-﻿using System;
+﻿using GamePrototype.Dungeon;
+using GamePrototype.Game;
 using GamePrototype.Units;
-using GamePrototype.Items.EquipItems;
-using GamePrototype.Items.EconomicItems;
-using GamePrototype.Dungeon;
 using GamePrototype.Utils;
+using GamePrototype.Utils;
+using GamePrototype.Dungeon;
+using System;
 
 namespace GamePrototype
 {
@@ -11,57 +12,63 @@ namespace GamePrototype
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Welcome, player!");
-
-            // Ask for player name
+            Console.WriteLine("=== Welcome to Dungeon Adventure ===");
             Console.WriteLine("Enter your name:");
             string playerName = Console.ReadLine() ?? "Hero";
+
             var player = new Player(playerName, 30, 6);
+            Console.WriteLine($"\nHello, {player.Name}! Prepare for battle...");
 
-            Console.WriteLine($"Hello {player.Name}");
-            Console.WriteLine("Entering the Dungeon...");
+            // 🔹 Step 1: Choose difficulty
+            Console.WriteLine("\nChoose difficulty level:");
+            Console.WriteLine("1 - Easy");
+            Console.WriteLine("2 - Hard");
 
-            // Create rooms
-            var room1 = new DungeonRoom("Empty Room", 1);
-            var room2 = new DungeonRoom("Goblin Room", 2);
-            var room3 = new DungeonRoom("Treasure Room", 3);
-
-            // Set directions (0 = forward, -1 = left, 1 = right)
-            room1.TrySetDirection(0, room2);
-            room2.TrySetDirection(0, room3);
-
-            // Add enemies
-            var goblin = new Goblin("Goblin", 18, 2);
-            room2.AddEnemy(goblin);
-
-            // Add loot
-            var gold = new Gold("Gold", 10);
-            var grindstone = new Grindstone("Grindstone", 4);
-            room3.AddLoot(gold);
-            room3.AddLoot(grindstone);
-
-            // Enter rooms sequentially
-            room1.EnterRoom();
-            room2.EnterRoom();
-            room3.EnterRoom();
-
-            // Test armour durability
-            var armor = new Armour("Basic Armor", 10, 3);
-            player.Inventory.Equip(EquipSlot.Armour, armor);
-
-            Console.WriteLine("\nTesting armor durability:");
-            for (int i = 1; i <= 5; i++)
+            Difficulty difficulty;
+            while (true)
             {
-                Console.WriteLine($"\nHit {i}:");
-                player.ReceiveDamage(5);
-                if (player.IsDead)
+                Console.Write("Enter 1 or 2: ");
+                string? input = Console.ReadLine();
+                if (input == "1")
                 {
-                    Console.WriteLine("Player died.");
+                    difficulty = Difficulty.Easy;
                     break;
                 }
+                else if (input == "2")
+                {
+                    difficulty = Difficulty.Hard;
+                    break;
+                }
+                Console.WriteLine("Invalid choice, try again.");
             }
 
-            Console.WriteLine("\nDemo finished. Press any key to exit...");
+            // 🔹 Step 2: Initialize factory & builder based on difficulty
+            IUnitFactory unitFactory;
+            DungeonBuilderBase dungeonBuilder;
+
+            if (difficulty == Difficulty.Easy)
+            {
+                unitFactory = new EasyUnitFactory();
+                dungeonBuilder = new EasyDungeonBuilder();
+            }
+            else
+            {
+                unitFactory = new HardUnitFactory();
+                dungeonBuilder = new HardDungeonBuilder();
+            }
+
+            // 🔹 Step 3: Build dungeon
+            var startingRoom = dungeonBuilder.BuildDungeon();
+
+            Console.WriteLine($"\nDifficulty set to {difficulty}");
+            Console.WriteLine("Dungeon created. Let’s begin!\n");
+
+            // 🔹 Step 4: Start main game loop
+            var gameLoop = new GameLoop(player, startingRoom, unitFactory);
+            gameLoop.Start();
+
+            Console.WriteLine("\n=== Game Over ===");
+            Console.WriteLine("Press any key to exit...");
             Console.ReadKey();
         }
     }

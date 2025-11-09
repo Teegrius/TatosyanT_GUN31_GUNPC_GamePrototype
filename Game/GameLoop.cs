@@ -1,8 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using GamePrototype.Units;
 using GamePrototype.Dungeon;
 using GamePrototype.Items.EconomicItems;
+using GamePrototype.Utils;
 
 namespace GamePrototype.Game
 {
@@ -10,11 +10,13 @@ namespace GamePrototype.Game
     {
         private Player _player;
         private DungeonRoom _currentRoom;
+        private IUnitFactory _unitFactory;
 
-        public GameLoop(Player player, DungeonRoom startingRoom)
+        public GameLoop(Player player, DungeonRoom startingRoom, IUnitFactory unitFactory)
         {
             _player = player;
             _currentRoom = startingRoom;
+            _unitFactory = unitFactory;
         }
 
         public void Start()
@@ -48,7 +50,7 @@ namespace GamePrototype.Game
                 foreach (var item in room.Loot)
                 {
                     Console.WriteLine($"Picked up {item}");
-                    // Loot adding logic here (inventory management)
+                    // TODO: add inventory logic
                 }
             }
 
@@ -61,17 +63,14 @@ namespace GamePrototype.Game
             {
                 Console.WriteLine("\nChoose: 1-Rock, 2-Paper, 3-Scissors");
                 string? input = Console.ReadLine();
-                int choice;
-                if (!int.TryParse(input, out choice) || choice < 1 || choice > 3)
+                if (!int.TryParse(input, out int choice) || choice < 1 || choice > 3)
                 {
                     Console.WriteLine("Invalid choice. Try again.");
                     continue;
                 }
 
-                Random rnd = new Random();
-                int enemyChoice = rnd.Next(1, 4);
-
-                int result = (choice - enemyChoice + 3) % 3; // 0-draw, 1-player win, 2-enemy win
+                int enemyChoice = new Random().Next(1, 4);
+                int result = (choice - enemyChoice + 3) % 3;
 
                 switch (result)
                 {
@@ -83,7 +82,7 @@ namespace GamePrototype.Game
                         var weapon = _player.Inventory.GetEquippedWeapon();
                         if (weapon != null) damageToEnemy += weapon.Damage;
                         enemy.ReceiveDamage(damageToEnemy);
-                        if (weapon != null) weapon.ReduceDurability(1);
+                        weapon?.ReduceDurability(1);
                         break;
                     case 2:
                         int damageToPlayer = enemy.BaseDamage;
@@ -113,14 +112,12 @@ namespace GamePrototype.Game
             while (true)
             {
                 string? input = Console.ReadLine();
-                int dirInput;
-                if (!int.TryParse(input, out dirInput) || !Enum.IsDefined(typeof(Direction), dirInput))
+                if (int.TryParse(input, out int dirInput) && Enum.IsDefined(typeof(Direction), dirInput))
                 {
-                    Console.WriteLine("Invalid direction. Try again.");
-                    continue;
+                    dir = (Direction)dirInput;
+                    break;
                 }
-                dir = (Direction)dirInput;
-                break;
+                Console.WriteLine("Invalid direction. Try again.");
             }
 
             if (room.Connections.TryGetValue(dir, out var nextRoom))
